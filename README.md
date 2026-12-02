@@ -1,177 +1,81 @@
-🏨 Hotel Colibrí - Arquitectura Orientada a Servicios (SOA)
-Proyecto académico desarrollado para la materia de Arquitectura Orientada a Servicios (SOA) de la Universidad Cristóbal Colón.
+# Hotel Colibrí — Avance 1 (diseño y divisas)
 
-📋 Descripción
-Hotel Colibrí es un sistema de gestión hotelera basado en una arquitectura orientada a servicios que permite administrar:
+Proyecto de Arquitectura Orientada a Servicios, primer avance del 27 de noviembre de 2026.
 
-Habitaciones
-Huéspedes
-Reservas
-Pagos y facturación
-Conversión de divisas
-La solución utiliza una API REST como punto único de acceso para los clientes, integrando servicios SOAP especializados para operaciones de negocio. 【1-c5a633】
+## Contenido
+- `soap/divisas_service.py`: servicio SOAP 1.1 que publica tres operaciones.
+- `soap/cliente_pruebas.py`: pruebas del WSDL, cambios, conversiones y Faults.
+- `docs/arquitectura_y_diseno_borrador.pdf` / `.docx`: documento de diseño, editable en Word.
+- `docs/evidencias/`: guardar capturas de la ejecución y del WSDL.
+- `api/`: reservado para el avance 2; no es una API terminada.
 
-🏗️ Arquitectura del Sistema
-EMBEDDEDIMAGE
+## Requisitos
+Python 3.11. No es necesario instalar Java ni MySQL para ejecutar el servicio SOAP en este avance.
 
-Componentes
-API REST
-Implementada con Java 21 y Spring Boot.
-Expone los recursos del sistema hotelero.
-Oculta los detalles de implementación de los servicios SOAP.
-Servicio SOAP de Divisas
-Consulta tipos de cambio.
-Conversión entre monedas.
-Servicio implementado en Python 3.11.
-Puerto: 8001.
-Servicio SOAP de Pagos y Facturación
-Autorización de pagos.
-Reembolsos.
-Emisión de facturas.
-Puerto previsto: 8002.
-Base de Datos MySQL
-Almacenamiento de habitaciones.
-Gestión de huéspedes.
-Gestión de reservas.
-【1-c5a633】
+## Arranque (CMD de Windows)
+```bat
+cd soap
+py -3.11 -m venv venv
+venv\Scripts\activate
+python -m pip install -r requirements.txt
+python divisas_service.py
+```
+En una segunda ventana CMD:
+```bat
+cd soap
+venv\Scripts\activate
+python cliente_pruebas.py
+```
+WSDL: http://localhost:8001/?wsdl
 
-📦 Inventario de Servicios
-Servicio	Tipo	Responsabilidad
-Divisas	SOAP	Conversión y cotización de monedas
-Pagos y Facturación	SOAP	Cobros, reembolsos y facturas
-API Hotel	REST	Gestión de reservas, huéspedes y habitaciones
-Persistencia	MySQL	Almacenamiento de datos
-【1-c5a633】
+Si ya existe un entorno virtual activo, puedes reutilizarlo, siempre que sea Python 3.11 y tenga las dependencias.
+Si el puerto 8001 está ocupado, detén el servidor anterior con Ctrl+C antes de arrancar el nuevo.
 
-💱 Servicio SOAP de Divisas
-Actualmente es el único servicio implementado.
+## Evidencias reales pendientes de adjuntar
+1. Captura del WSDL donde aparezcan `listarMonedas`, `obtenerTipoCambio` y `convertir`.
+2. Captura de la consola del servidor.
+3. Captura de los resultados del cliente de pruebas.
+4. Si se solicita, ejemplos de peticiones XML en Postman.
 
-Operaciones
-listarMonedas()
-Devuelve las monedas soportadas:
+## Estado
+El código y los documentos se entregan listos para ejecutar y revisar, pero las pruebas de entorno local aún deben realizarse en la computadora del equipo; no se incluyen capturas inventadas.
 
-MXN
-USD
-EUR
-CAD
-obtenerTipoCambio(origen, destino)
-Obtiene el tipo de cambio entre dos monedas.
+## Próximo avance
+SOAP de pagos y facturación, API REST Spring Boot, MySQL, habitaciones, reservas y cotización.
 
-convertir(monto, origen, destino)
-Convierte una cantidad entre monedas utilizando la fórmula:
+## Integrantes
+[Completar con los tres integrantes del equipo]
 
-monto × tasa(origen) ÷ tasa(destino)
-Tasas de cambio utilizadas
-Moneda	Valor
-MXN	1.00
-USD	18.00
-EUR	21.00
-CAD	13.00
-Estas tasas son ficticias y se utilizan únicamente con fines académicos.
+## Uso de IA
+Se utilizó ChatGPT como apoyo para interpretar el enunciado, preparar una propuesta de arquitectura, generar borradores y revisar código. Los integrantes deben validar, ejecutar y explicar el trabajo.
 
-【1-c5a633】
+# Avance 2 — 1 de diciembre de 2026
+El documento anterior se conserva como borrador histórico. Se añadió SOAP Pagos y API REST con habitaciones, huéspedes, reservas y cotización. Las transiciones de pago/facturación en REST quedan para la entrega final. Los WSDL locales son contratos preparados para wsimport; comprobarlos contra los WSDL publicados en ejecución.
 
-🌐 Recursos REST Propuestos
-Habitaciones
-GET /api/v1/habitaciones
-POST /api/v1/habitaciones
-GET /api/v1/habitaciones/{id}
-PUT /api/v1/habitaciones/{id}
-PATCH /api/v1/habitaciones/{id}/estado
-GET /api/v1/habitaciones/disponibles
-Huéspedes
-GET /api/v1/huespedes
-POST /api/v1/huespedes
-GET /api/v1/huespedes/{id}
-PUT /api/v1/huespedes/{id}
-Reservas
-POST /api/v1/reservas
-GET /api/v1/reservas
-GET /api/v1/reservas/{id}
-POST /api/v1/reservas/{id}/pago
-POST /api/v1/reservas/{id}/factura
-POST /api/v1/reservas/{id}/cancelacion
-POST /api/v1/reservas/{id}/check-in
-POST /api/v1/reservas/{id}/check-out
-Divisas
-GET /api/v1/divisas
-GET /api/v1/reservas/{id}/cotizacion?moneda=USD
-【1-c5a633】
+## Arranque Windows (CMD)
+Requisitos: Python 3.11, JDK 21, Maven 3.9, MySQL 8 y Postman. En MySQL ejecutar `CREATE DATABASE IF NOT EXISTS hotel_colibri CHARACTER SET utf8mb4;`.
+Desde la raíz, primera consola:
+```bat
+py -3.11 -m venv .venv
+.venv\Scripts\activate
+pip install -r soap\requirements.txt
+python soap\divisas_service.py
+```
+Segunda consola desde raíz:
+```bat
+.venv\Scripts\activate
+python soap\pagos_service.py
+```
+Tercera consola desde raíz:
+```bat
+set DB_USER=root
+set DB_PASSWORD=TU_CONTRASENA
+cd api
+mvn clean spring-boot:run
+```
+WSDL: http://localhost:8001/?wsdl y http://localhost:8002/?wsdl. Swagger: http://localhost:8080/swagger-ui/index.html. API: http://localhost:8080/api/v1/habitaciones.
+Importar `docs/hotel-colibri-avance2.postman_collection.json` en Postman y ejecutar en orden sobre una base nueva. No ejecutar los casos de traslape antes de crear la reserva. Las fechas de ejemplo son enero de 2027; cambiar si quedaron en el pasado. Para repetir la secuencia usar otra fecha libre o una base de pruebas nueva.
 
-📊 Modelo de Datos
-Habitación
-Número
-Tipo
-Capacidad
-Precio por noche
-Estado
-Huésped
-Nombre
-Correo electrónico
-Teléfono
-Reserva
-Huésped
-Habitación
-Fecha de entrada
-Fecha de salida
-Estado
-Pago
-Factura
-Estados de Reserva
-PENDIENTE
-CONFIRMADA
-EN_CURSO
-FINALIZADA
-CANCELADA
-【1-c5a633】
-
-✅ Reglas de Negocio
-La fecha de salida debe ser posterior a la fecha de entrada.
-Una habitación no puede tener reservas traslapadas.
-La capacidad de la habitación debe ser suficiente.
-El precio se calcula únicamente en el servidor.
-No se permiten reservas en habitaciones inactivas.
-Los pagos pueden realizarse en diferentes monedas.
-Las facturas sólo pueden emitirse sobre pagos válidos.
-Una cancelación de una reserva pagada genera un reembolso.
-【1-c5a633】
-
-🎯 Principios SOA Aplicados
-Contrato estandarizado
-Bajo acoplamiento
-Abstracción
-Autonomía
-Reutilización
-Ausencia de estado
-Descubribilidad
-Composición de servicios
-【1-c5a633】
-
-🚀 Estado Actual del Proyecto
-Avance 1
-✅ Diseño de arquitectura
-
-✅ Inventario de servicios
-
-✅ Contratos SOAP definidos
-
-✅ Recursos REST diseñados
-
-✅ Servicio SOAP de Divisas implementado
-
-Próximos pasos
-Implementar servicio SOAP de Pagos
-Desarrollar API REST con Spring Boot
-Integrar MySQL
-Implementar lógica de reservas
-Documentar con OpenAPI/Swagger
-Realizar pruebas de integración
-【1-c5a633】
-
-👥 Equipo
-José Francisco Rodríguez Solís
-Saul Hernández Arres
-José de Jesús Junior Barba Cano
-Universidad Cristóbal Colón
-Ingeniería en Sistemas Computacionales
-Arquitectura Orientada a Servicios (SOA)
+## Estado de validación
+No se pudo compilar ni ejecutar la integración en el entorno de generación (sin Maven, MySQL ni Python 3.11). No se incluyen evidencias inventadas. Ejecutar localmente y capturar resultados. El entorno virtual de Windows se excluyó deliberadamente.
+ChatGPT se utilizó también para implementar el avance 2 y preparar las pruebas; los integrantes deben revisar y demostrar el código.
